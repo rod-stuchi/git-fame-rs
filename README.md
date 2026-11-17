@@ -157,7 +157,8 @@ just dist x86_64-unknown-linux-musl   # one target with plain cargo
 just release 0.2.0               # bump, check, commit & tag; then: git push --follow-tags
 ```
 
-Pushing a `v*` tag runs `.github/workflows/release.yml`: Linux targets are built with
+Pushing a `v*` tag runs `.github/workflows/release.yml`: first `just check` on Linux & macOS
+(the CI workflow, reused), and only if it passes, Linux targets are built with
 `just dist-zig` on Ubuntu, macOS targets natively with `just dist` on macOS, and the
 tarballs (+ `.sha256`) are attached to a GitHub release.
 

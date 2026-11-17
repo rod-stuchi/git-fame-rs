@@ -5,7 +5,10 @@ on:
 permissions:
   contents: write
 jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
   build:
+    needs: check
     strategy:
       fail-fast: false
       matrix:
