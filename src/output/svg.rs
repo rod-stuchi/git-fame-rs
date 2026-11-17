@@ -2,7 +2,7 @@
 
 use crate::num::py_g;
 
-use super::table::TableFormat;
+use super::table::{TableFormat, width};
 
 /// `xml.sax.saxutils.escape`
 fn escape(s: &str) -> String {
@@ -40,7 +40,7 @@ pub fn table2svg(table: &str, fmt: &TableFormat) -> String {
     let char_width = 0.6 * font_size as f64;
     // `em` in the root `<svg>`'s size refers to the (inherited) font size of the `<svg>`
     // element itself rather than to `font-size` below, so use user units instead
-    let svg_width = char_width * rows.iter().map(|r| r.chars().count()).max().unwrap_or(0) as f64;
+    let svg_width = char_width * rows.iter().map(|r| width(r)).max().unwrap_or(0) as f64;
     // 0.2em of padding above the first & below the last row
     let svg_height = font_size as f64 * (rows.len() as f64 + 0.7);
     let (w, h) = (py_g(svg_width), py_g(svg_height));
@@ -52,10 +52,10 @@ pub fn table2svg(table: &str, fmt: &TableFormat) -> String {
     );
     for row in rows {
         out.push_str("<tspan x=\"0\" dy=\"1em\">");
-        // one `<tspan>` per cell, each pinned to & stretched over its own columns
+        // one `<tspan>` per cell, each pinned to & stretched over its own (display) columns
         let mut col = 0;
         for cell in cells(row, &seps) {
-            let len = cell.chars().count();
+            let len = width(cell);
             out.push_str(&format!(
                 "<tspan x=\"{}\" textLength=\"{}\" lengthAdjust=\"spacingAndGlyphs\">{}</tspan>",
                 py_g(char_width * col as f64),

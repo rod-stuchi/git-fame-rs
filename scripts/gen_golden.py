@@ -1,7 +1,9 @@
 #!/usr/bin/env python
 """Generate `tests/golden/tabulate.json` from the Python `git-fame` (the reference implementation).
 
-Usage: just golden   (or: <python with git-fame & pyyaml installed> scripts/gen_golden.py)
+Usage: just golden   (or: <python with git-fame, pyyaml & wcwidth installed> scripts/gen_golden.py)
+
+`wcwidth` makes `tabulate` pad by display width (as this port does) rather than by code points.
 """
 import json
 import sys
@@ -37,6 +39,13 @@ SHARE_STATS = {
     '- dash: colon #hash': {'files': [], 'loc': 0, 'atimes': [], 'commits': 3},
     'सौगात': {'files': ['d.txt'], 'loc': 1, 'atimes': [1], 'commits': 1}}
 SHARE_TOT = {'files': 6, 'atimes': 7, 'loc': 11.0, 'commits': 8.0}
+
+# names whose display width differs from their length: wide (CJK) & decomposed (NFD) accents
+WIDE_STATS = {
+    'Jose\u0301 Sa\u0303o': {'files': ['a.txt'], 'loc': 3, 'atimes': [1], 'commits': 2},
+    '李小龙': {'files': ['b.txt'], 'loc': 2, 'atimes': [2], 'commits': 1},
+    'ascii': {'files': ['c.txt'], 'loc': 1, 'atimes': [3], 'commits': 1}}
+WIDE_TOT = {'files': 3, 'atimes': 3, 'loc': 6, 'commits': 4}
 
 SVG_ESCAPE_STATS = {'<script/> & co': {'files': ['setup.py'], 'loc': 1, 'atimes': [], 'commits': 1}}
 SVG_ESCAPE_TOT = {'files': 1, 'loc': 1, 'commits': 1}
@@ -75,6 +84,10 @@ def main():
         cases.append(case(f"sort:{sort}", SHARE_STATS, SHARE_TOT, sort=sort, cost=['hours', 'months']))
     for width in (40, 30, 10):
         cases.append(case(f"width:{width}", AUTH_STATS, STATS_TOT, width=width))
+    import wcwidth # noqa: F401 # required for display-width padding
+    for fmt in ours:
+        if not fmt.startswith('svg'): # git-fame's SVG layout counts code points
+            cases.append(case(f"wide:{fmt}", WIDE_STATS, WIDE_TOT, backend=fmt))
     cases.append(case("svg-escape", SVG_ESCAPE_STATS, SVG_ESCAPE_TOT, backend='svg'))
     cases.append(case("empty", {}, {}, backend='md'))
     cases.append(case("unknown", AUTH_STATS, STATS_TOT, backend='1337'))

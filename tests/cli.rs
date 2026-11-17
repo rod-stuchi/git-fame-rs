@@ -326,3 +326,47 @@ fn temporary_commit_graph() {
     let after: Vec<_> = std::fs::read_dir(&info).unwrap().flatten().map(|e| e.file_name()).collect();
     assert_eq!(before, after);
 }
+
+#[test]
+fn table_alignment_with_unusual_names() {
+    // mis-encoded “jane-doe” (UTF-8 read as Latin-1: C1 control characters),
+    // a decomposed accent and wide characters
+    let mojibake = "\u{e2}\u{80}\u{9c}jane-doe\u{e2}\u{80}\u{9d}";
+    let (_tmp, path) = repo(&[("a.txt", b"1\n")]);
+    commit(&path, &[("b.txt", b"1\n2\n")], "b", &format!("{mojibake} <c@x>"));
+    commit(&path, &[("c.txt", b"1\n2\n3\n")], "c", "Jose\u{301} <j@x>");
+    commit(&path, &[("d.txt", b"1\n2\n3\n4\n")], "d", "李小龙 <l@x>");
+    let p = path.to_str().unwrap();
+
+    for format in ["md", "fame", "grid", "simple"] {
+        let out = stdout(&["-s", &format!("--format={format}"), p]);
+        assert!(!out.chars().any(|c| c.is_control() && c != '\n'), "{format}: control characters in {out:?}");
+        assert!(out.contains("jane-doe"), "{out}");
+        let widths: Vec<usize> =
+            out.lines().filter(|l| !l.starts_with("Total ")).map(unicode_width::UnicodeWidthStr::width).collect();
+        // rows of the right-stripped formats may be shorter, never longer
+        let max = *widths.iter().max().unwrap();
+        if ["md", "grid"].contains(&format) {
+            assert!(widths.iter().all(|&w| w == max), "{format}: misaligned\n{out}");
+        }
+        let cols = |l: &str| -> Vec<usize> {
+            let mut w = 0;
+            l.chars()
+                .filter_map(|c| {
+                    w += unicode_width::UnicodeWidthChar::width(c).unwrap_or(0);
+                    "|│┼┴+".contains(c).then_some(w)
+                })
+                .collect()
+        };
+        let seps: Vec<Vec<usize>> = out.lines().filter(|l| !l.starts_with("Total ")).map(cols).collect();
+        assert!(seps.windows(2).all(|w| w[0] == w[1]), "{format}: column separators misaligned\n{out}");
+    }
+
+    // svg stays well-formed (no control characters)
+    let svg = stdout(&["-s", "--format=svg", p]);
+    assert!(!svg.trim_end().chars().any(char::is_control), "{svg:?}");
+
+    // data formats keep the exact name
+    let json: Value = serde_json::from_str(&stdout(&["-s", "--format=json", p])).unwrap();
+    assert!(json["data"].as_array().unwrap().iter().any(|r| r[0] == mojibake));
+}

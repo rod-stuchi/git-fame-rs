@@ -3,6 +3,8 @@
 //! Each format is a `TableFormat` description; adding another plain `tabulate`
 //! style is a matter of adding one entry to `table_format()`.
 
+use unicode_width::UnicodeWidthStr;
+
 use crate::num::Num;
 use crate::stats::Cell;
 
@@ -264,8 +266,15 @@ fn format_cell(cell: &Cell, coltype: ColType) -> String {
     }
 }
 
-fn width(s: &str) -> usize {
-    s.chars().count()
+/// Terminal columns taken by `s` (wide characters count 2, combining marks 0)
+pub fn width(s: &str) -> usize {
+    UnicodeWidthStr::width(s)
+}
+
+/// `s` without control characters (e.g. from mis-encoded names), which terminals don't
+/// draw, may interpret as escape sequences, and which are invalid in SVG
+pub fn printable(s: &str) -> String {
+    s.chars().filter(|c| !c.is_control()).collect()
 }
 
 fn pad_left(s: &str, w: usize) -> String {

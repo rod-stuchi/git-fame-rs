@@ -103,6 +103,10 @@ Output is byte-identical except where the Python version has bugs:
   `"caf\303\251.txt"` names to `git blame`, which fails, silently dropping such files).
 - **Renames in `--loc=ins/del`** are credited to the new path (Python's rename handling
   drops renamed entries).
+- **Tables stay aligned with any author name**: columns are padded by terminal display
+  width (wide CJK characters, decomposed accents), as `tabulate` does with `wcwidth`
+  installed, and control characters (e.g. from mis-encoded names like `â\x80\x9cname`) are
+  stripped from tables & SVGs. `json`/`yaml`/`csv` keep names byte-exact.
 - `-n --incl/--excl` honour `\,` escapes, as documented.
 - Malformed `Co-authored-by` values (without `<email>`) don't break `.mailmap` lookups.
 - Only the table styles listed above are available (not `html`, `latex`, `mediawiki`, ...).

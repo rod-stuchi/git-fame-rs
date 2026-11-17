@@ -10346,6 +10346,1401 @@
   "expected": "Total commits: 35\nTotal files: 14\nTotal loc: 613\n| Author   |   loc |   coms |   fils |  distribution   |\n|:---------|------:|-------:|-------:|:----------------|\n|          |   538 |     35 |     10 | 87.8/ 100/71.4  |\n|          |    75 |      0 |      4 | 12.2/ 0.0/28.6  |"
  },
  {
+  "name": "wide:yaml",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "yaml"
+  },
+  "expected": "columns:\n- Author\n- loc\n- coms\n- fils\n- '%loc'\n- '%coms'\n- '%fils'\ndata:\n- - \"Jose\\u0301 Sa\\u0303o\"\n  - 3\n  - 2\n  - 1\n  - 50.0\n  - 50.0\n  - 33.3\n- - \"\\u674E\\u5C0F\\u9F99\"\n  - 2\n  - 1\n  - 1\n  - 33.3\n  - 25.0\n  - 33.3\n- - ascii\n  - 1\n  - 1\n  - 1\n  - 16.7\n  - 25.0\n  - 33.3\ntotal:\n  atimes: 3\n  commits: 4\n  files: 3\n  loc: 6"
+ },
+ {
+  "name": "wide:yml",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "yml"
+  },
+  "expected": "columns:\n- Author\n- loc\n- coms\n- fils\n- '%loc'\n- '%coms'\n- '%fils'\ndata:\n- - \"Jose\\u0301 Sa\\u0303o\"\n  - 3\n  - 2\n  - 1\n  - 50.0\n  - 50.0\n  - 33.3\n- - \"\\u674E\\u5C0F\\u9F99\"\n  - 2\n  - 1\n  - 1\n  - 33.3\n  - 25.0\n  - 33.3\n- - ascii\n  - 1\n  - 1\n  - 1\n  - 16.7\n  - 25.0\n  - 33.3\ntotal:\n  atimes: 3\n  commits: 4\n  files: 3\n  loc: 6"
+ },
+ {
+  "name": "wide:json",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "json"
+  },
+  "expected": "{\"total\": {\"files\": 3, \"atimes\": 3, \"loc\": 6, \"commits\": 4}, \"data\": [[\"José São\", 3, 2, 1, 50.0, 50.0, 33.3], [\"李小龙\", 2, 1, 1, 33.3, 25.0, 33.3], [\"ascii\", 1, 1, 1, 16.7, 25.0, 33.3]], \"columns\": [\"Author\", \"loc\", \"coms\", \"fils\", \"%loc\", \"%coms\", \"%fils\"]}"
+ },
+ {
+  "name": "wide:csv",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "csv"
+  },
+  "expected": "Author,loc,coms,fils,%loc,%coms,%fils\r\nJosé São,3,2,1,50.0,50.0,33.3\r\n李小龙,2,1,1,33.3,25.0,33.3\r\nascii,1,1,1,16.7,25.0,33.3\r\n\r\nfiles,atimes,loc,commits\r\n3,3,6,4"
+ },
+ {
+  "name": "wide:tsv",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "tsv"
+  },
+  "expected": "Author\tloc\tcoms\tfils\t%loc\t%coms\t%fils\r\nJosé São\t3\t2\t1\t50.0\t50.0\t33.3\r\n李小龙\t2\t1\t1\t33.3\t25.0\t33.3\r\nascii\t1\t1\t1\t16.7\t25.0\t33.3\r\n\r\nfiles\tatimes\tloc\tcommits\r\n3\t3\t6\t4"
+ },
+ {
+  "name": "wide:md",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "md"
+  },
+  "expected": "Total atimes: 3\nTotal commits: 4\nTotal files: 3\nTotal loc: 6\n| Author   |   loc |   coms |   fils |  distribution   |\n|:---------|------:|-------:|-------:|:----------------|\n| José São |     3 |      2 |      1 | 50.0/50.0/33.3  |\n| 李小龙   |     2 |      1 |      1 | 33.3/25.0/33.3  |\n| ascii    |     1 |      1 |      1 | 16.7/25.0/33.3  |"
+ },
+ {
+  "name": "wide:markdown",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "markdown"
+  },
+  "expected": "Total atimes: 3\nTotal commits: 4\nTotal files: 3\nTotal loc: 6\n| Author   |   loc |   coms |   fils |  distribution   |\n|:---------|------:|-------:|-------:|:----------------|\n| José São |     3 |      2 |      1 | 50.0/50.0/33.3  |\n| 李小龙   |     2 |      1 |      1 | 33.3/25.0/33.3  |\n| ascii    |     1 |      1 |      1 | 16.7/25.0/33.3  |"
+ },
+ {
+  "name": "wide:tabulate",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "tabulate"
+  },
+  "expected": "Total atimes: 3\nTotal commits: 4\nTotal files: 3\nTotal loc: 6\n| Author   |   loc |   coms |   fils |  distribution   |\n|:---------|------:|-------:|-------:|:----------------|\n| José São |     3 |      2 |      1 | 50.0/50.0/33.3  |\n| 李小龙   |     2 |      1 |      1 | 33.3/25.0/33.3  |\n| ascii    |     1 |      1 |      1 | 16.7/25.0/33.3  |"
+ },
+ {
+  "name": "wide:fame",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "fame"
+  },
+  "expected": "Total atimes: 3\nTotal commits: 4\nTotal files: 3\nTotal loc: 6\n Author   │   loc │   coms │   fils │  distribution\n──────────┼───────┼────────┼────────┼─────────────────\n José São │     3 │      2 │      1 │ 50.0/50.0/33.3\n 李小龙   │     2 │      1 │      1 │ 33.3/25.0/33.3\n ascii    │     1 │      1 │      1 │ 16.7/25.0/33.3\n──────────┴───────┴────────┴────────┴─────────────────"
+ },
+ {
+  "name": "wide:pipe",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "pipe"
+  },
+  "expected": "Total atimes: 3\nTotal commits: 4\nTotal files: 3\nTotal loc: 6\n| Author   |   loc |   coms |   fils |  distribution   |\n|:---------|------:|-------:|-------:|:----------------|\n| José São |     3 |      2 |      1 | 50.0/50.0/33.3  |\n| 李小龙   |     2 |      1 |      1 | 33.3/25.0/33.3  |\n| ascii    |     1 |      1 |      1 | 16.7/25.0/33.3  |"
+ },
+ {
+  "name": "wide:github",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "github"
+  },
+  "expected": "Total atimes: 3\nTotal commits: 4\nTotal files: 3\nTotal loc: 6\n| Author   |   loc |   coms |   fils |  distribution   |\n|----------|-------|--------|--------|-----------------|\n| José São |     3 |      2 |      1 | 50.0/50.0/33.3  |\n| 李小龙   |     2 |      1 |      1 | 33.3/25.0/33.3  |\n| ascii    |     1 |      1 |      1 | 16.7/25.0/33.3  |"
+ },
+ {
+  "name": "wide:simple",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "simple"
+  },
+  "expected": "Total atimes: 3\nTotal commits: 4\nTotal files: 3\nTotal loc: 6\nAuthor      loc    coms    fils   distribution\n--------  -----  ------  ------  ---------------\nJosé São      3       2       1  50.0/50.0/33.3\n李小龙        2       1       1  33.3/25.0/33.3\nascii         1       1       1  16.7/25.0/33.3"
+ },
+ {
+  "name": "wide:plain",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "plain"
+  },
+  "expected": "Total atimes: 3\nTotal commits: 4\nTotal files: 3\nTotal loc: 6\nAuthor      loc    coms    fils   distribution\nJosé São      3       2       1  50.0/50.0/33.3\n李小龙        2       1       1  33.3/25.0/33.3\nascii         1       1       1  16.7/25.0/33.3"
+ },
+ {
+  "name": "wide:grid",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "grid"
+  },
+  "expected": "Total atimes: 3\nTotal commits: 4\nTotal files: 3\nTotal loc: 6\n+----------+-------+--------+--------+-----------------+\n| Author   |   loc |   coms |   fils |  distribution   |\n+==========+=======+========+========+=================+\n| José São |     3 |      2 |      1 | 50.0/50.0/33.3  |\n+----------+-------+--------+--------+-----------------+\n| 李小龙   |     2 |      1 |      1 | 33.3/25.0/33.3  |\n+----------+-------+--------+--------+-----------------+\n| ascii    |     1 |      1 |      1 | 16.7/25.0/33.3  |\n+----------+-------+--------+--------+-----------------+"
+ },
+ {
+  "name": "wide:simple_grid",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "simple_grid"
+  },
+  "expected": "Total atimes: 3\nTotal commits: 4\nTotal files: 3\nTotal loc: 6\n┌──────────┬───────┬────────┬────────┬─────────────────┐\n│ Author   │   loc │   coms │   fils │  distribution   │\n├──────────┼───────┼────────┼────────┼─────────────────┤\n│ José São │     3 │      2 │      1 │ 50.0/50.0/33.3  │\n├──────────┼───────┼────────┼────────┼─────────────────┤\n│ 李小龙   │     2 │      1 │      1 │ 33.3/25.0/33.3  │\n├──────────┼───────┼────────┼────────┼─────────────────┤\n│ ascii    │     1 │      1 │      1 │ 16.7/25.0/33.3  │\n└──────────┴───────┴────────┴────────┴─────────────────┘"
+ },
+ {
+  "name": "wide:rounded_grid",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "rounded_grid"
+  },
+  "expected": "Total atimes: 3\nTotal commits: 4\nTotal files: 3\nTotal loc: 6\n╭──────────┬───────┬────────┬────────┬─────────────────╮\n│ Author   │   loc │   coms │   fils │  distribution   │\n├──────────┼───────┼────────┼────────┼─────────────────┤\n│ José São │     3 │      2 │      1 │ 50.0/50.0/33.3  │\n├──────────┼───────┼────────┼────────┼─────────────────┤\n│ 李小龙   │     2 │      1 │      1 │ 33.3/25.0/33.3  │\n├──────────┼───────┼────────┼────────┼─────────────────┤\n│ ascii    │     1 │      1 │      1 │ 16.7/25.0/33.3  │\n╰──────────┴───────┴────────┴────────┴─────────────────╯"
+ },
+ {
+  "name": "wide:heavy_grid",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "heavy_grid"
+  },
+  "expected": "Total atimes: 3\nTotal commits: 4\nTotal files: 3\nTotal loc: 6\n┏━━━━━━━━━━┳━━━━━━━┳━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━┓\n┃ Author   ┃   loc ┃   coms ┃   fils ┃  distribution   ┃\n┣━━━━━━━━━━╋━━━━━━━╋━━━━━━━━╋━━━━━━━━╋━━━━━━━━━━━━━━━━━┫\n┃ José São ┃     3 ┃      2 ┃      1 ┃ 50.0/50.0/33.3  ┃\n┣━━━━━━━━━━╋━━━━━━━╋━━━━━━━━╋━━━━━━━━╋━━━━━━━━━━━━━━━━━┫\n┃ 李小龙   ┃     2 ┃      1 ┃      1 ┃ 33.3/25.0/33.3  ┃\n┣━━━━━━━━━━╋━━━━━━━╋━━━━━━━━╋━━━━━━━━╋━━━━━━━━━━━━━━━━━┫\n┃ ascii    ┃     1 ┃      1 ┃      1 ┃ 16.7/25.0/33.3  ┃\n┗━━━━━━━━━━┻━━━━━━━┻━━━━━━━━┻━━━━━━━━┻━━━━━━━━━━━━━━━━━┛"
+ },
+ {
+  "name": "wide:mixed_grid",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "mixed_grid"
+  },
+  "expected": "Total atimes: 3\nTotal commits: 4\nTotal files: 3\nTotal loc: 6\n┍━━━━━━━━━━┯━━━━━━━┯━━━━━━━━┯━━━━━━━━┯━━━━━━━━━━━━━━━━━┑\n│ Author   │   loc │   coms │   fils │  distribution   │\n┝━━━━━━━━━━┿━━━━━━━┿━━━━━━━━┿━━━━━━━━┿━━━━━━━━━━━━━━━━━┥\n│ José São │     3 │      2 │      1 │ 50.0/50.0/33.3  │\n├──────────┼───────┼────────┼────────┼─────────────────┤\n│ 李小龙   │     2 │      1 │      1 │ 33.3/25.0/33.3  │\n├──────────┼───────┼────────┼────────┼─────────────────┤\n│ ascii    │     1 │      1 │      1 │ 16.7/25.0/33.3  │\n┕━━━━━━━━━━┷━━━━━━━┷━━━━━━━━┷━━━━━━━━┷━━━━━━━━━━━━━━━━━┙"
+ },
+ {
+  "name": "wide:double_grid",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "double_grid"
+  },
+  "expected": "Total atimes: 3\nTotal commits: 4\nTotal files: 3\nTotal loc: 6\n╔══════════╦═══════╦════════╦════════╦═════════════════╗\n║ Author   ║   loc ║   coms ║   fils ║  distribution   ║\n╠══════════╬═══════╬════════╬════════╬═════════════════╣\n║ José São ║     3 ║      2 ║      1 ║ 50.0/50.0/33.3  ║\n╠══════════╬═══════╬════════╬════════╬═════════════════╣\n║ 李小龙   ║     2 ║      1 ║      1 ║ 33.3/25.0/33.3  ║\n╠══════════╬═══════╬════════╬════════╬═════════════════╣\n║ ascii    ║     1 ║      1 ║      1 ║ 16.7/25.0/33.3  ║\n╚══════════╩═══════╩════════╩════════╩═════════════════╝"
+ },
+ {
+  "name": "wide:fancy_grid",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "fancy_grid"
+  },
+  "expected": "Total atimes: 3\nTotal commits: 4\nTotal files: 3\nTotal loc: 6\n╒══════════╤═══════╤════════╤════════╤═════════════════╕\n│ Author   │   loc │   coms │   fils │  distribution   │\n╞══════════╪═══════╪════════╪════════╪═════════════════╡\n│ José São │     3 │      2 │      1 │ 50.0/50.0/33.3  │\n├──────────┼───────┼────────┼────────┼─────────────────┤\n│ 李小龙   │     2 │      1 │      1 │ 33.3/25.0/33.3  │\n├──────────┼───────┼────────┼────────┼─────────────────┤\n│ ascii    │     1 │      1 │      1 │ 16.7/25.0/33.3  │\n╘══════════╧═══════╧════════╧════════╧═════════════════╛"
+ },
+ {
+  "name": "wide:outline",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "outline"
+  },
+  "expected": "Total atimes: 3\nTotal commits: 4\nTotal files: 3\nTotal loc: 6\n+----------+-------+--------+--------+-----------------+\n| Author   |   loc |   coms |   fils |  distribution   |\n+==========+=======+========+========+=================+\n| José São |     3 |      2 |      1 | 50.0/50.0/33.3  |\n| 李小龙   |     2 |      1 |      1 | 33.3/25.0/33.3  |\n| ascii    |     1 |      1 |      1 | 16.7/25.0/33.3  |\n+----------+-------+--------+--------+-----------------+"
+ },
+ {
+  "name": "wide:simple_outline",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "simple_outline"
+  },
+  "expected": "Total atimes: 3\nTotal commits: 4\nTotal files: 3\nTotal loc: 6\n┌──────────┬───────┬────────┬────────┬─────────────────┐\n│ Author   │   loc │   coms │   fils │  distribution   │\n├──────────┼───────┼────────┼────────┼─────────────────┤\n│ José São │     3 │      2 │      1 │ 50.0/50.0/33.3  │\n│ 李小龙   │     2 │      1 │      1 │ 33.3/25.0/33.3  │\n│ ascii    │     1 │      1 │      1 │ 16.7/25.0/33.3  │\n└──────────┴───────┴────────┴────────┴─────────────────┘"
+ },
+ {
+  "name": "wide:rounded_outline",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "rounded_outline"
+  },
+  "expected": "Total atimes: 3\nTotal commits: 4\nTotal files: 3\nTotal loc: 6\n╭──────────┬───────┬────────┬────────┬─────────────────╮\n│ Author   │   loc │   coms │   fils │  distribution   │\n├──────────┼───────┼────────┼────────┼─────────────────┤\n│ José São │     3 │      2 │      1 │ 50.0/50.0/33.3  │\n│ 李小龙   │     2 │      1 │      1 │ 33.3/25.0/33.3  │\n│ ascii    │     1 │      1 │      1 │ 16.7/25.0/33.3  │\n╰──────────┴───────┴────────┴────────┴─────────────────╯"
+ },
+ {
+  "name": "wide:heavy_outline",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "heavy_outline"
+  },
+  "expected": "Total atimes: 3\nTotal commits: 4\nTotal files: 3\nTotal loc: 6\n┏━━━━━━━━━━┳━━━━━━━┳━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━┓\n┃ Author   ┃   loc ┃   coms ┃   fils ┃  distribution   ┃\n┣━━━━━━━━━━╋━━━━━━━╋━━━━━━━━╋━━━━━━━━╋━━━━━━━━━━━━━━━━━┫\n┃ José São ┃     3 ┃      2 ┃      1 ┃ 50.0/50.0/33.3  ┃\n┃ 李小龙   ┃     2 ┃      1 ┃      1 ┃ 33.3/25.0/33.3  ┃\n┃ ascii    ┃     1 ┃      1 ┃      1 ┃ 16.7/25.0/33.3  ┃\n┗━━━━━━━━━━┻━━━━━━━┻━━━━━━━━┻━━━━━━━━┻━━━━━━━━━━━━━━━━━┛"
+ },
+ {
+  "name": "wide:mixed_outline",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "mixed_outline"
+  },
+  "expected": "Total atimes: 3\nTotal commits: 4\nTotal files: 3\nTotal loc: 6\n┍━━━━━━━━━━┯━━━━━━━┯━━━━━━━━┯━━━━━━━━┯━━━━━━━━━━━━━━━━━┑\n│ Author   │   loc │   coms │   fils │  distribution   │\n┝━━━━━━━━━━┿━━━━━━━┿━━━━━━━━┿━━━━━━━━┿━━━━━━━━━━━━━━━━━┥\n│ José São │     3 │      2 │      1 │ 50.0/50.0/33.3  │\n│ 李小龙   │     2 │      1 │      1 │ 33.3/25.0/33.3  │\n│ ascii    │     1 │      1 │      1 │ 16.7/25.0/33.3  │\n┕━━━━━━━━━━┷━━━━━━━┷━━━━━━━━┷━━━━━━━━┷━━━━━━━━━━━━━━━━━┙"
+ },
+ {
+  "name": "wide:double_outline",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "double_outline"
+  },
+  "expected": "Total atimes: 3\nTotal commits: 4\nTotal files: 3\nTotal loc: 6\n╔══════════╦═══════╦════════╦════════╦═════════════════╗\n║ Author   ║   loc ║   coms ║   fils ║  distribution   ║\n╠══════════╬═══════╬════════╬════════╬═════════════════╣\n║ José São ║     3 ║      2 ║      1 ║ 50.0/50.0/33.3  ║\n║ 李小龙   ║     2 ║      1 ║      1 ║ 33.3/25.0/33.3  ║\n║ ascii    ║     1 ║      1 ║      1 ║ 16.7/25.0/33.3  ║\n╚══════════╩═══════╩════════╩════════╩═════════════════╝"
+ },
+ {
+  "name": "wide:fancy_outline",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "fancy_outline"
+  },
+  "expected": "Total atimes: 3\nTotal commits: 4\nTotal files: 3\nTotal loc: 6\n╒══════════╤═══════╤════════╤════════╤═════════════════╕\n│ Author   │   loc │   coms │   fils │  distribution   │\n╞══════════╪═══════╪════════╪════════╪═════════════════╡\n│ José São │     3 │      2 │      1 │ 50.0/50.0/33.3  │\n│ 李小龙   │     2 │      1 │      1 │ 33.3/25.0/33.3  │\n│ ascii    │     1 │      1 │      1 │ 16.7/25.0/33.3  │\n╘══════════╧═══════╧════════╧════════╧═════════════════╛"
+ },
+ {
+  "name": "wide:orgtbl",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "orgtbl"
+  },
+  "expected": "Total atimes: 3\nTotal commits: 4\nTotal files: 3\nTotal loc: 6\n| Author   |   loc |   coms |   fils |  distribution   |\n|----------+-------+--------+--------+-----------------|\n| José São |     3 |      2 |      1 | 50.0/50.0/33.3  |\n| 李小龙   |     2 |      1 |      1 | 33.3/25.0/33.3  |\n| ascii    |     1 |      1 |      1 | 16.7/25.0/33.3  |"
+ },
+ {
+  "name": "wide:presto",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "presto"
+  },
+  "expected": "Total atimes: 3\nTotal commits: 4\nTotal files: 3\nTotal loc: 6\n Author   |   loc |   coms |   fils |  distribution\n----------+-------+--------+--------+-----------------\n José São |     3 |      2 |      1 | 50.0/50.0/33.3\n 李小龙   |     2 |      1 |      1 | 33.3/25.0/33.3\n ascii    |     1 |      1 |      1 | 16.7/25.0/33.3"
+ },
+ {
+  "name": "wide:psql",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "psql"
+  },
+  "expected": "Total atimes: 3\nTotal commits: 4\nTotal files: 3\nTotal loc: 6\n+----------+-------+--------+--------+-----------------+\n| Author   |   loc |   coms |   fils |  distribution   |\n|----------+-------+--------+--------+-----------------|\n| José São |     3 |      2 |      1 | 50.0/50.0/33.3  |\n| 李小龙   |     2 |      1 |      1 | 33.3/25.0/33.3  |\n| ascii    |     1 |      1 |      1 | 16.7/25.0/33.3  |\n+----------+-------+--------+--------+-----------------+"
+ },
+ {
+  "name": "wide:rst",
+  "stats": {
+   "José São": {
+    "files": [
+     "a.txt"
+    ],
+    "loc": 3,
+    "atimes": [
+     1
+    ],
+    "commits": 2
+   },
+   "李小龙": {
+    "files": [
+     "b.txt"
+    ],
+    "loc": 2,
+    "atimes": [
+     2
+    ],
+    "commits": 1
+   },
+   "ascii": {
+    "files": [
+     "c.txt"
+    ],
+    "loc": 1,
+    "atimes": [
+     3
+    ],
+    "commits": 1
+   }
+  },
+  "tot": {
+   "files": 3,
+   "atimes": 3,
+   "loc": 6,
+   "commits": 4
+  },
+  "opts": {
+   "backend": "rst"
+  },
+  "expected": "Total atimes: 3\nTotal commits: 4\nTotal files: 3\nTotal loc: 6\n========  =====  ======  ======  ===============\nAuthor      loc    coms    fils   distribution\n========  =====  ======  ======  ===============\nJosé São      3       2       1  50.0/50.0/33.3\n李小龙        2       1       1  33.3/25.0/33.3\nascii         1       1       1  16.7/25.0/33.3\n========  =====  ======  ======  ==============="
+ },
+ {
   "name": "svg-escape",
   "stats": {
    "<script/> & co": {

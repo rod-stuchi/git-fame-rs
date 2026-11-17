@@ -61,7 +61,7 @@ completions shell:
 # regenerate tests/golden/tabulate.json from Python git-fame (needs uv)
 golden:
     cargo build -q
-    uv run -q --no-project --with {{py_src}} --with pyyaml python scripts/gen_golden.py $(target/debug/git-fame --list-formats)
+    uv run -q --no-project --with {{py_src}} --with pyyaml --with wcwidth python scripts/gen_golden.py $(target/debug/git-fame --list-formats)
 
 # compare output with Python git-fame over a matrix of flags (needs uv)
 parity repo=".": build-release

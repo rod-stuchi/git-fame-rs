@@ -5,6 +5,7 @@ mod svg;
 mod table;
 
 use anyhow::{Result, bail};
+use unicode_width::UnicodeWidthChar;
 
 use crate::cost;
 use crate::num::{Num, py_g};
@@ -65,19 +66,25 @@ fn total_f64(stats_tot: &Totals, key: &str) -> f64 {
     stats_tot.get(key).and_then(Cell::num).map_or(0.0, Num::as_f64)
 }
 
-/// Python's `'%g' % i` if numeric, else `str(i)`
-fn py_str_len(cell: &Cell) -> usize {
+/// Display width of Python's `'%g' % i` if numeric, else of `str(i)`
+fn str_width(cell: &Cell) -> usize {
     match cell {
-        Cell::Num(n) => py_g(n.as_f64()).chars().count(),
-        Cell::Str(s) => s.chars().count(),
+        Cell::Num(n) => py_g(n.as_f64()).len(),
+        Cell::Str(s) => table::width(s),
     }
 }
 
-/// Python's `s[:n]` for a possibly negative `n`
-fn py_truncate(s: &str, n: i64) -> String {
-    let len = s.chars().count() as i64;
-    let keep = if n < 0 { (len + n).max(0) } else { n.min(len) };
-    s.chars().take(keep as usize).collect()
+/// Python's `s[:n]` for a possibly negative `n`, counting display columns
+fn truncate_width(s: &str, n: i64) -> String {
+    let total = table::width(s) as i64;
+    let keep = if n < 0 { (total + n).max(0) } else { n.min(total) } as usize;
+    let mut used = 0;
+    s.chars()
+        .take_while(|c| {
+            used += UnicodeWidthChar::width(*c).unwrap_or(0);
+            used <= keep
+        })
+        .collect()
 }
 
 /// Render `auth_stats` (with precomputed `stats_tot`) according to `opts`
@@ -193,8 +200,13 @@ pub fn tabulate(auth_stats: &AuthStats, stats_tot: &Totals, opts: &Options) -> R
         bail!("Unknown backend:{backend}");
     };
     log::debug!("backend:tabulate:{backend}");
+    for row in &mut tab {
+        if let Cell::Str(s) = &row[0] {
+            row[0] = Cell::Str(table::printable(s));
+        }
+    }
     let mut col_lens: Vec<i64> = (0..col_names.len())
-        .map(|j| tab.iter().map(|r| py_str_len(&r[j])).fold(col_names[j].chars().count(), usize::max) as i64)
+        .map(|j| tab.iter().map(|r| str_width(&r[j])).fold(table::width(&col_names[j]), usize::max) as i64)
         .collect();
     let ncols = col_lens.len() as i64;
     col_lens[0] = (opts.width as i64 - col_lens[1..].iter().sum::<i64>() - ncols * 3 - 4).min(col_lens[0]);
@@ -203,7 +215,7 @@ pub fn tabulate(auth_stats: &AuthStats, stats_tot: &Totals, opts: &Options) -> R
             Cell::Str(s) => s.clone(),
             Cell::Num(n) => n.to_string(),
         };
-        row[0] = Cell::Str(py_truncate(&text, col_lens[0]));
+        row[0] = Cell::Str(truncate_width(&text, col_lens[0]));
     }
     let table = table::render(&col_names, &tab, &fmt);
     if svg {
@@ -218,9 +230,17 @@ mod tests {
 
     #[test]
     fn truncation_is_pythonic() {
-        assert_eq!(py_truncate("abcdef", 3), "abc");
-        assert_eq!(py_truncate("abcdef", -2), "abcd");
-        assert_eq!(py_truncate("ab", -5), "");
-        assert_eq!(py_truncate("ab", 10), "ab");
+        assert_eq!(truncate_width("abcdef", 3), "abc");
+        assert_eq!(truncate_width("abcdef", -2), "abcd");
+        assert_eq!(truncate_width("ab", -5), "");
+        assert_eq!(truncate_width("ab", 10), "ab");
+    }
+
+    #[test]
+    fn truncation_counts_columns() {
+        // wide characters are never split, combining marks stay with their base
+        assert_eq!(truncate_width("李小龙", 3), "李");
+        assert_eq!(truncate_width("李小龙", 4), "李小");
+        assert_eq!(truncate_width("Jose\u{301} Silva", 4), "Jose\u{301}");
     }
 }
