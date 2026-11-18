@@ -277,6 +277,46 @@ fn renames_credit_new_path() {
 }
 
 #[test]
+fn renamed_files_keep_their_history() {
+    // `new.txt` is created by a commit deleting `old.txt`: blame follows the rename,
+    // while `other.txt`, created by the same commit, is all bob's
+    let (_tmp, path) = repo(&[("old.txt", b"one\ntwo\n")]);
+    check(git(&path).args(["mv", "old.txt", "new.txt"]));
+    commit(&path, &[("other.txt", b"x\n")], "rename", "bob <bob@x>");
+    assert_eq!(credit(&[path.to_str().unwrap()], 1), map(&[("pytest", &[2.0]), ("bob", &[1.0])]));
+}
+
+#[test]
+fn textconv_line_counts() {
+    // blame counts the lines of the converted text
+    let (_tmp, path) = repo(&[(".gitattributes", b"*.dbl diff=dbl\n"), ("f.dbl", b"x\ny\n")]);
+    check(git(&path).args(["config", "diff.dbl.textconv", "sed p"]));
+    assert_eq!(credit(&[path.to_str().unwrap()], 1), map(&[("pytest", &[5.0])]));
+}
+
+#[test]
+fn merged_branches() {
+    let (_tmp, path) = repo(&[("a.txt", b"1\n2\n"), ("b.txt", b"1\n")]);
+    check(git(&path).args(["checkout", "-qb", "side"]));
+    commit(&path, &[("a.txt", b"1\nTWO\n"), ("side.txt", b"s\n")], "side", "bob <bob@x>");
+    check(git(&path).args(["checkout", "-q", "main"]));
+    commit(&path, &[("b.txt", b"1\n2\n")], "main", "ann <ann@x>");
+    check(git(&path).args([
+        "-c",
+        "user.name=m",
+        "-c",
+        "user.email=m@x",
+        "merge",
+        "-q",
+        "--no-ff",
+        "--no-edit",
+        "side",
+    ]));
+    let res = credit(&[path.to_str().unwrap()], 1);
+    assert_eq!(res, map(&[("pytest", &[2.0]), ("bob", &[2.0]), ("ann", &[1.0]), ("m", &[0.0])]));
+}
+
+#[test]
 fn unicode_paths() {
     let (_tmp, path) = repo(&[("café.txt", b"one\ntwo\n"), ("a b.txt", b"x\n")]);
     assert_eq!(credit(&[path.to_str().unwrap()], 1), map(&[("pytest", &[3.0])]));

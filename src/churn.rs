@@ -35,7 +35,7 @@ impl Log {
 }
 
 /// Undo git's C-style quoting of unusual paths (`"a\tb"`)
-fn unquote(path: &str) -> String {
+pub fn unquote(path: &str) -> String {
     let Some(inner) = path.strip_prefix('"').and_then(|p| p.strip_suffix('"')) else {
         return path.to_owned();
     };

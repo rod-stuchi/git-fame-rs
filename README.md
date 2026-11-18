@@ -69,6 +69,13 @@ Each may be prefixed with `svg-` to render an SVG image (`svg` alone is `svg-fam
 Nearly all of git-fame's time is spent inside `git blame`, so the speedup comes from making
 git do less work, and from never letting a core go idle:
 
+- **Fewer, shorter blames.** One pass over the history (`git log --raw`) finds the last
+  commit to change each file. Blaming from there gives the same result as from the branch
+  tip, without walking every commit in between; and a file created by that commit (which
+  deleted nothing, so can't have renamed it) is credited to it whole, with no `git blame`
+  at all. The pass stops after 64 commits per file, so it never costs more than it saves.
+  Not used with `--since`/`--until`; files are blamed in full with `-C`, `--ignore-*`, or
+  when `diff.*.textconv` or `blame.ignoreRevsFile` is configured.
 - **Temporary commit-graph.** Before blaming, a commit-graph with *changed-path Bloom filters*
   is built for the branch (a fraction of a second for most repositories), which lets
   `git blame` skip every commit that doesn't touch the file it is blaming. It lives in a
