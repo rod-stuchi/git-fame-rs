@@ -316,6 +316,8 @@ fn temporary_commit_graph() {
     let p = path.to_str().unwrap();
     let info = path.join(".git/objects/info");
     let before: Vec<_> = std::fs::read_dir(&info).unwrap().flatten().map(|e| e.file_name()).collect();
+    let objects = || check(git(&path).args(["count-objects", "-v"]));
+    let objects_before = objects();
 
     let with_graph = fame(&["-s", "--format=json", "--log=DEBUG", p], None);
     assert!(String::from_utf8_lossy(&with_graph.stderr).contains("commit-graph write"), "graph not built");
@@ -325,6 +327,8 @@ fn temporary_commit_graph() {
     // the repository is left untouched
     let after: Vec<_> = std::fs::read_dir(&info).unwrap().flatten().map(|e| e.file_name()).collect();
     assert_eq!(before, after);
+    // (including the objects linked into the temporary directory)
+    assert_eq!(objects_before, objects());
 }
 
 #[test]

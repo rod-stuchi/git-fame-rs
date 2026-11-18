@@ -72,10 +72,10 @@ git do less work, and from never letting a core go idle:
 - **Temporary commit-graph.** Before blaming, a commit-graph with *changed-path Bloom filters*
   is built for the branch (a fraction of a second for most repositories), which lets
   `git blame` skip every commit that doesn't touch the file it is blaming. It lives in a
-  temporary object directory which git uses as its primary object store, with the
-  repository's objects attached as an alternate, so **the repository is never written to**.
-  Skipped when the repository already has Bloom filters, is shallow, or there are fewer than
-  32 files to blame; disable with `--no-commit-graph`.
+  temporary object directory which git uses as its primary object store, linking to the
+  repository's objects, so **the repository is never written to**. Skipped when the
+  repository already has Bloom filters, is shallow, or there are fewer than 32 files to
+  blame; disable with `--no-commit-graph`.
 - **Lean worker pool.** One plain thread per core (256 KiB stacks, no async runtime), each
   claiming the next file through an atomic counter and driving one `git blame` child.
   Files are scheduled biggest-first so a large file doesn't start last. Multiple
