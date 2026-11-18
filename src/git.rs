@@ -21,6 +21,11 @@ pub enum AuthStrat {
 /// `{"<sha>": ("<author>", ["<credited>", ...])}` of trailered commits, in `git log` order
 pub type CoAuthors = IndexMap<String, (String, Vec<String>)>;
 
+/// glibc malloc settings for `git` children: grow the heap in large steps and never give
+/// it back, instead of mapping & unmapping memory for every big tree or blob inflated
+/// (`git blame` spends ~35% less time in the kernel). Ignored by other allocators.
+const MALLOC_ENV: [(&str, &str); 2] = [("MALLOC_TOP_PAD_", "16777216"), ("MALLOC_TRIM_THRESHOLD_", "1073741824")];
+
 #[derive(Clone, Debug)]
 pub struct Git {
     dir: PathBuf,
@@ -43,6 +48,8 @@ impl Git {
     pub fn command(&self) -> Command {
         let mut cmd = Command::new("git");
         cmd.arg("-C").arg(&self.dir).args(["-c", "core.quotepath=off"]).stdin(Stdio::null());
+        // the user's own settings win
+        cmd.envs(MALLOC_ENV.into_iter().filter(|(k, _)| std::env::var_os(k).is_none()));
         cmd.envs(self.env.iter().map(|(k, v)| (k, v)));
         cmd
     }

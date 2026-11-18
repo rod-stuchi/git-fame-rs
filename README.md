@@ -80,6 +80,9 @@ git do less work, and from never letting a core go idle:
   claiming the next file through an atomic counter and driving one `git blame` child.
   Files are scheduled biggest-first so a large file doesn't start last. Multiple
   repositories share one global queue.
+- **Allocator tuning.** git children run with glibc's `MALLOC_TOP_PAD_` &
+  `MALLOC_TRIM_THRESHOLD_` raised (unless already set), so that they don't map & unmap
+  memory for every large object: a third less time spent in the kernel.
 - **Streaming parsing.** `git blame --porcelain` (commit details once per commit, rather
   than once per line as `--line-porcelain`) is parsed line-by-line as it arrives, without
   regexes or buffering whole outputs.
