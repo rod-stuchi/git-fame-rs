@@ -2,9 +2,11 @@
 
 use std::collections::{HashMap, HashSet};
 use std::ffi::{OsStr, OsString};
+use std::io::Write;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::sync::OnceLock;
+use std::thread;
 
 use anyhow::{Context, Result};
 use indexmap::IndexMap;
@@ -57,10 +59,36 @@ impl Git {
     /// Run `git <args>` and return stdout. Like the original, a non-zero exit is
     /// not fatal (e.g. `grep` without matches); stderr is logged instead.
     pub fn output<S: AsRef<OsStr>>(&self, args: impl IntoIterator<Item = S>) -> Result<Vec<u8>> {
+        self.run(args, None)
+    }
+
+    /// [`Git::output`], with `input` on stdin
+    pub fn output_with_input<S: AsRef<OsStr>>(
+        &self,
+        args: impl IntoIterator<Item = S>,
+        input: &[u8],
+    ) -> Result<Vec<u8>> {
+        self.run(args, Some(input))
+    }
+
+    fn run<S: AsRef<OsStr>>(&self, args: impl IntoIterator<Item = S>, input: Option<&[u8]>) -> Result<Vec<u8>> {
         let mut cmd = self.command();
         cmd.args(args);
         log::debug!("{}", display_args(&cmd));
-        let out = cmd.output().with_context(|| format!("failed to run `{}`", display_args(&cmd)))?;
+        let out = match input {
+            None => cmd.output(),
+            Some(input) => {
+                cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().and_then(|mut child| {
+                    let mut stdin = child.stdin.take().expect("piped stdin");
+                    // fed from another thread: `git` may write output before reading all its input
+                    thread::scope(|s| {
+                        s.spawn(move || stdin.write_all(input));
+                        child.wait_with_output()
+                    })
+                })
+            }
+        }
+        .with_context(|| format!("failed to run `{}`", display_args(&cmd)))?;
         if !out.status.success() && !out.stderr.is_empty() {
             log::warn!("{}", String::from_utf8_lossy(&out.stderr).trim_end());
         }

@@ -83,6 +83,8 @@ git do less work, and from never letting a core go idle:
 - **Allocator tuning.** git children run with glibc's `MALLOC_TOP_PAD_` &
   `MALLOC_TRIM_THRESHOLD_` raised (unless already set), so that they don't map & unmap
   memory for every large object: a third less time spent in the kernel.
+- **Parallel churn.** `--loc=ins/del` (and `--cost`) splits the history into one chunk of
+  commits per core, each diffed by its own `git log --numstat`.
 - **Streaming parsing.** `git blame --porcelain` (commit details once per commit, rather
   than once per line as `--line-porcelain`) is parsed line-by-line as it arrives, without
   regexes or buffering whole outputs.

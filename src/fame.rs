@@ -273,17 +273,7 @@ fn prepare(cfg: &Config, gitdir: &str) -> Result<Repo> {
         let shortlog = s.spawn(|| git.shortlog(branch, &cfg.range));
         let author_revs =
             s.spawn(|| if cfg.churn.surviving { git.author_revs(branch, &cfg.ignore_authors) } else { Ok(Vec::new()) });
-        let log = s.spawn(|| -> Result<Option<Log>> {
-            if cfg.churn.surviving {
-                return Ok(None);
-            }
-            let mut args: Vec<OsString> = vec!["log".into(), LOG_FORMAT.into(), "--numstat".into()];
-            args.extend(cfg.range.iter().map(OsString::from));
-            args.extend(cfg.diff_args());
-            args.push(branch.into());
-            let out = git.output(args)?;
-            Ok(Some(parse_numstat(out.as_slice())?))
-        });
+        let log = s.spawn(|| if cfg.churn.surviving { Ok(None) } else { churn_log(cfg, git, branch).map(Some) });
         (join(text_files), join(sizes), join(sha2auths), join(shortlog), join(author_revs), join(log), join(graph))
     });
     let text_files: HashSet<String> = text_files?;
@@ -322,6 +312,36 @@ fn prepare(cfg: &Config, gitdir: &str) -> Result<Repo> {
         log,
         binary,
     })
+}
+
+/// Fewest commits per `git log --numstat` chunk worth its own process
+const LOG_CHUNK_MIN: usize = 256;
+
+/// `git log --numstat` of `branch`, as one chunk of contiguous commits per job run in
+/// parallel (`git` diffs on a single thread). More, smaller chunks measured slower.
+fn churn_log(cfg: &Config, git: &Git, branch: &str) -> Result<Log> {
+    let mut args: Vec<OsString> = vec!["rev-list".into()];
+    args.extend(cfg.range.iter().map(OsString::from));
+    args.push(branch.into());
+    let out = git.output(args)?;
+    let revs: Vec<&[u8]> = out.split_inclusive(|&b| b == b'\n').collect();
+    if revs.is_empty() {
+        return Ok(Log::default());
+    }
+    let size = revs.len().div_ceil(revs.len().div_ceil(LOG_CHUNK_MIN).min(cfg.jobs));
+    let chunks: Vec<&[&[u8]]> = revs.chunks(size).collect();
+    let order: Vec<usize> = (0..chunks.len()).collect();
+    let mut log = Log::default();
+    for part in pool::map_jobs(&order, cfg.jobs, |i| -> Result<Log> {
+        let mut args: Vec<OsString> =
+            vec!["log".into(), LOG_FORMAT.into(), "--numstat".into(), "--no-walk=unsorted".into(), "--stdin".into()];
+        args.extend(cfg.diff_args());
+        let out = git.output_with_input(args, &chunks[i].concat())?;
+        Ok(parse_numstat(out.as_slice())?)
+    }) {
+        log.append(part?);
+    }
+    Ok(log)
 }
 
 /// Python's `os.path.join(a, b)` for a relative `b`
