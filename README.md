@@ -102,8 +102,8 @@ Results are merged in file order, so the output is identical for any `-j`.
 
 | repository | files | commits | Python git-fame | this | this, `--no-commit-graph` |
 |---|---:|---:|---:|---:|---:|
-| [niri](https://github.com/YaLTeR/niri) | 5.6k | 2.7k | 28.3 s | **13.6 s** | 27.2 s |
-| [neovim](https://github.com/neovim/neovim) | 3.8k | 36k | 139.1 s | **29.2 s** | 129.1 s |
+| [niri](https://github.com/YaLTeR/niri) | 5.6k | 2.7k | 28.3 s | **5.0 s** | 8.6 s |
+| [neovim](https://github.com/neovim/neovim) | 3.8k | 36k | 139.1 s | **17.5 s** | 77.9 s |
 
 (12-thread Linux machine, warm cache, default `--loc=surviving`.)
 
