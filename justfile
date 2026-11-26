@@ -2,7 +2,8 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 set dotenv-load
 
 version := `sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1`
-targets := "x86_64-unknown-linux-musl aarch64-unknown-linux-musl x86_64-apple-darwin aarch64-apple-darwin"
+# a `.2.17` suffix is the glibc version cargo-zigbuild links against
+targets := "x86_64-unknown-linux-musl aarch64-unknown-linux-musl x86_64-unknown-linux-gnu.2.17 x86_64-apple-darwin aarch64-apple-darwin"
 # Python reference implementation: a pip spec or local checkout (e.g. GIT_FAME_PY_SRC=../git-fame in .env)
 py_src := env("GIT_FAME_PY_SRC", "git-fame")
 py_git_fame := "uvx -q --with pyyaml --from " + py_src + " git-fame"
@@ -80,7 +81,7 @@ bench-jobs repo=".": build-release
 
 # install cross-compilation tooling (also needs `zig`, e.g. `pacman -S zig` / `brew install zig`)
 setup-cross:
-    rustup target add {{targets}}
+    for t in {{targets}}; do rustup target add "${t%%.*}"; done
     cargo install --locked cargo-zigbuild
 
 # build & package one target with plain cargo (native toolchain)
@@ -97,21 +98,29 @@ _package cargo_cmd target:
     #!/usr/bin/env bash
     set -euo pipefail
     cargo {{cargo_cmd}} --release --locked --target {{target}}
-    name="git-fame-{{version}}-{{target}}"
+    triple="$(echo "{{target}}" | cut -d. -f1)"  # without a glibc version
+    name="git-fame-{{version}}-$triple"
     staging="$(mktemp -d)"
     trap 'rm -rf "$staging"' EXIT
     mkdir -p "$staging/$name" dist
-    cp "target/{{target}}/release/git-fame" README.md LICENCE "$staging/$name/"
+    cp "target/$triple/release/git-fame" README.md LICENCE "$staging/$name/"
     tar -C "$staging" -czf "dist/$name.tar.gz" "$name"
     cd dist
     if command -v sha256sum >/dev/null; then sha256sum "$name.tar.gz"; else shasum -a 256 "$name.tar.gz"; fi > "$name.tar.gz.sha256"
     echo "dist/$name.tar.gz"
 
-# bump the version, commit & tag; `git push --follow-tags` then triggers the release workflow
+# print the notes of a release (default: preview the unreleased changes)
+release-notes tag="":
+    @scripts/release-notes.sh {{tag}}
+
+# stamp CHANGELOG.md, bump the version, commit & tag; `git push --follow-tags` then triggers the release workflow
 release new_version:
     #!/usr/bin/env bash
     set -euo pipefail
     test -z "$(git status --porcelain)" || { echo "working tree not clean" >&2; exit 1; }
+    scripts/release-notes.sh >/dev/null  # refuses an empty `## Unreleased`
+    awk -v heading="## v{{new_version}} ($(date +%F))" '{ print } /^## Unreleased$/ { print ""; print heading }' \
+        CHANGELOG.md > CHANGELOG.md.new && mv CHANGELOG.md.new CHANGELOG.md
     sed -i.bak 's/^version = ".*"/version = "{{new_version}}"/' Cargo.toml && rm Cargo.toml.bak
     cargo update --workspace -q
     just check

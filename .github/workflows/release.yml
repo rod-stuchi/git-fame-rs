@@ -2,19 +2,38 @@ name: Release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch: # dry run: builds everything & previews the notes, publishes nothing
 permissions:
   contents: write
 jobs:
   check:
     uses: ./.github/workflows/ci.yml
+  notes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # tags & history, for the commits since the previous release
+      - name: Release notes from CHANGELOG.md & commits
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          scripts/release-notes.sh $TAG > notes.md
+          cat notes.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: notes
+          path: notes.md
   build:
-    needs: check
+    needs: [check, notes]
     strategy:
       fail-fast: false
       matrix:
         include:
           - {os: ubuntu-latest, target: x86_64-unknown-linux-musl, recipe: dist-zig}
           - {os: ubuntu-latest, target: aarch64-unknown-linux-musl, recipe: dist-zig}
+          # linked against glibc 2.17, so that it runs on old distributions too
+          - {os: ubuntu-latest, target: x86_64-unknown-linux-gnu, build: x86_64-unknown-linux-gnu.2.17, recipe: dist-zig}
           - {os: macos-latest, target: x86_64-apple-darwin, recipe: dist}
           - {os: macos-latest, target: aarch64-apple-darwin, recipe: dist}
     runs-on: ${{ matrix.os }}
@@ -29,13 +48,15 @@ jobs:
       - if: matrix.recipe == 'dist-zig'
         uses: mlugg/setup-zig@v2
       - name: Tag matches Cargo.toml version
+        if: github.ref_type == 'tag'
         run: test "v$(just version)" = "$GITHUB_REF_NAME"
-      - run: just ${{ matrix.recipe }} ${{ matrix.target }}
+      - run: just ${{ matrix.recipe }} ${{ matrix.build || matrix.target }}
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.target }}
           path: dist/*
   release:
+    if: github.ref_type == 'tag'
     needs: build
     runs-on: ubuntu-latest
     steps:
@@ -46,4 +67,7 @@ jobs:
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
+        run: |
+          mv dist/notes.md .
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "$GITHUB_REF_NAME" --notes-file notes.md

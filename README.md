@@ -24,8 +24,8 @@ Total months: 29.4
 
 ## Install
 
-Download a binary for Linux (static musl, x86_64/aarch64) or macOS (x86_64/arm64) from the
-releases page and put `git-fame` on your `PATH`, or build from source:
+Download a binary for Linux (static musl, x86_64/aarch64; or x86_64 glibc ≥ 2.17) or macOS
+(x86_64/arm64) from the releases page and put `git-fame` on your `PATH`, or build from source:
 
 ```sh
 just deploy               # build & copy to ~/.local/bin
@@ -164,15 +164,24 @@ src/num.rs      Python int/float semantics & repr()/'%g' formatting
 
 ```sh
 just setup-cross                 # rustup targets + cargo-zigbuild (+ install zig)
-just dist-all                    # all 4 targets locally via cargo-zigbuild -> dist/
+just dist-all                    # all 5 targets locally via cargo-zigbuild -> dist/
 just dist x86_64-unknown-linux-musl   # one target with plain cargo
-just release 0.2.0               # bump, check, commit & tag; then: git push --follow-tags
+just release-notes               # preview the notes of the next release
+just release 0.2.0               # stamp CHANGELOG, bump, check, commit & tag; then: git push --follow-tags
 ```
+
+Changes are written under `## Unreleased` in [CHANGELOG.md](CHANGELOG.md) as they land;
+`just release` refuses to run while that section is empty, and renames it to
+`## v0.2.0 (<date>)`.
 
 Pushing a `v*` tag runs `.github/workflows/release.yml`: first `just check` on Linux & macOS
 (the CI workflow, reused), and only if it passes, Linux targets are built with
 `just dist-zig` on Ubuntu, macOS targets natively with `just dist` on macOS, and the
-tarballs (+ `.sha256`) are attached to a GitHub release.
+tarballs (+ `.sha256`) are attached to a GitHub release. Its notes
+(`scripts/release-notes.sh`) are the version's CHANGELOG section, the commits since the
+previous tag, and install instructions. Running the workflow by hand (Actions → Release →
+Run workflow) is a dry run: everything is built and the notes are shown in the run's
+summary, but nothing is published.
 
 ## Licence
 
