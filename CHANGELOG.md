@@ -5,6 +5,8 @@ date, and they become the notes of the GitHub release (followed by the list of c
 
 ## Unreleased
 
+## v0.0.3 (2026-11-26)
+
 Faster, with identical output: niri 12.3 s → 5.0 s, neovim 26.0 s → 17.5 s, neovim
 `--loc=ins,del` 30.6 s → 7.9 s (see `PERF_ASSESSMENT.md`).
 
