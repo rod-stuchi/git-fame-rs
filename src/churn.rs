@@ -22,8 +22,20 @@ pub struct Log {
     pub binary: Vec<String>,
 }
 
+impl Log {
+    /// Append the log of the commits following ours
+    pub fn append(&mut self, later: Log) {
+        self.commits.extend(later.commits);
+        for path in later.binary {
+            if !self.binary.contains(&path) {
+                self.binary.push(path);
+            }
+        }
+    }
+}
+
 /// Undo git's C-style quoting of unusual paths (`"a\tb"`)
-fn unquote(path: &str) -> String {
+pub fn unquote(path: &str) -> String {
     let Some(inner) = path.strip_prefix('"').and_then(|p| p.strip_suffix('"')) else {
         return path.to_owned();
     };

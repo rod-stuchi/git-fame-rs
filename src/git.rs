@@ -2,11 +2,13 @@
 
 use std::collections::{HashMap, HashSet};
 use std::ffi::{OsStr, OsString};
+use std::io::{self, BufRead, BufReader, Read, Write};
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::sync::OnceLock;
+use std::thread;
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 use indexmap::IndexMap;
 use regex::Regex;
 
@@ -20,6 +22,11 @@ pub enum AuthStrat {
 
 /// `{"<sha>": ("<author>", ["<credited>", ...])}` of trailered commits, in `git log` order
 pub type CoAuthors = IndexMap<String, (String, Vec<String>)>;
+
+/// glibc malloc settings for `git` children: grow the heap in large steps and never give
+/// it back, instead of mapping & unmapping memory for every big tree or blob inflated
+/// (`git blame` spends ~35% less time in the kernel). Ignored by other allocators.
+const MALLOC_ENV: [(&str, &str); 2] = [("MALLOC_TOP_PAD_", "16777216"), ("MALLOC_TRIM_THRESHOLD_", "1073741824")];
 
 #[derive(Clone, Debug)]
 pub struct Git {
@@ -43,6 +50,8 @@ impl Git {
     pub fn command(&self) -> Command {
         let mut cmd = Command::new("git");
         cmd.arg("-C").arg(&self.dir).args(["-c", "core.quotepath=off"]).stdin(Stdio::null());
+        // the user's own settings win
+        cmd.envs(MALLOC_ENV.into_iter().filter(|(k, _)| std::env::var_os(k).is_none()));
         cmd.envs(self.env.iter().map(|(k, v)| (k, v)));
         cmd
     }
@@ -50,14 +59,74 @@ impl Git {
     /// Run `git <args>` and return stdout. Like the original, a non-zero exit is
     /// not fatal (e.g. `grep` without matches); stderr is logged instead.
     pub fn output<S: AsRef<OsStr>>(&self, args: impl IntoIterator<Item = S>) -> Result<Vec<u8>> {
+        self.run(args, None)
+    }
+
+    /// [`Git::output`], with `input` on stdin
+    pub fn output_with_input<S: AsRef<OsStr>>(
+        &self,
+        args: impl IntoIterator<Item = S>,
+        input: &[u8],
+    ) -> Result<Vec<u8>> {
+        self.run(args, Some(input))
+    }
+
+    fn run<S: AsRef<OsStr>>(&self, args: impl IntoIterator<Item = S>, input: Option<&[u8]>) -> Result<Vec<u8>> {
         let mut cmd = self.command();
         cmd.args(args);
         log::debug!("{}", display_args(&cmd));
-        let out = cmd.output().with_context(|| format!("failed to run `{}`", display_args(&cmd)))?;
+        let out = match input {
+            None => cmd.output(),
+            Some(input) => {
+                cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().and_then(|mut child| {
+                    let mut stdin = child.stdin.take().expect("piped stdin");
+                    // fed from another thread: `git` may write output before reading all its input
+                    thread::scope(|s| {
+                        s.spawn(move || stdin.write_all(input));
+                        child.wait_with_output()
+                    })
+                })
+            }
+        }
+        .with_context(|| format!("failed to run `{}`", display_args(&cmd)))?;
         if !out.status.success() && !out.stderr.is_empty() {
             log::warn!("{}", String::from_utf8_lossy(&out.stderr).trim_end());
         }
         Ok(out.stdout)
+    }
+
+    /// Run `git <args>` with `input` on stdin, handing its stdout to `read` as it streams in.
+    /// `read` may stop early, which ends `git` with `SIGPIPE`. Errors (anything on stderr
+    /// with a non-zero exit) are returned rather than logged.
+    pub fn stream<S: AsRef<OsStr>, R>(
+        &self,
+        args: impl IntoIterator<Item = S>,
+        input: &[u8],
+        read: impl FnOnce(&mut dyn BufRead) -> io::Result<R>,
+    ) -> Result<R> {
+        let mut cmd = self.command();
+        cmd.args(args).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
+        log::debug!("{}", display_args(&cmd));
+        let mut child = cmd.spawn().with_context(|| format!("failed to run `{}`", display_args(&cmd)))?;
+        let mut stdin = child.stdin.take().expect("piped stdin");
+        let stdout = child.stdout.take().expect("piped stdout");
+        let mut stderr = child.stderr.take().expect("piped stderr");
+        let (res, err) = thread::scope(|s| {
+            s.spawn(move || stdin.write_all(input));
+            let err = s.spawn(move || {
+                let mut err = Vec::new();
+                let _ = stderr.read_to_end(&mut err);
+                err
+            });
+            // stdout is closed once read
+            let res = read(&mut BufReader::with_capacity(1 << 16, stdout));
+            (res, err.join().expect("stderr reader panicked"))
+        });
+        let status = child.wait()?;
+        if !status.success() && !err.is_empty() {
+            bail!("`{}`: {}", display_args(&cmd), String::from_utf8_lossy(&err).trim_end());
+        }
+        Ok(res?)
     }
 
     fn output_string<S: AsRef<OsStr>>(&self, args: impl IntoIterator<Item = S>) -> Result<String> {
@@ -156,6 +225,12 @@ impl Git {
             res.extend(chunk.iter().zip(out.trim().split('\n')).map(|(k, v)| ((*k).clone(), v.to_owned())));
         }
         Ok(res)
+    }
+
+    /// Whether configuration makes `git blame` report more than the commits' contents:
+    /// textconv filters (which may change line counts) or revisions to ignore
+    pub fn blame_reconfigured(&self) -> Result<bool> {
+        Ok(!self.output(["config", "--get-regexp", r"^(diff\..*\.textconv|blame\.ignorerevsfile)$"])?.is_empty())
     }
 
     /// SHAs from `git log --format=%H <branch> <filters...>`

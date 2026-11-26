@@ -2,7 +2,8 @@
 //! skip commits not touching the blamed file (roughly halving blame time on
 //! repositories without such a graph). The user's repository is never written to:
 //! the graph lives in a temporary object directory which `git` uses as its primary
-//! object store, with the repository's own objects attached as an alternate.
+//! object store, mirroring the repository's objects with symbolic links (or, where
+//! those aren't available, with the repository's objects attached as an alternate).
 
 use std::ffi::OsString;
 use std::io::{Read, Write};
@@ -19,6 +20,8 @@ use crate::git::{Git, display_args};
 pub struct TempGraph {
     dir: PathBuf,
     objects: PathBuf,
+    /// `dir` links to the repository's objects
+    mirrored: bool,
 }
 
 impl Drop for TempGraph {
@@ -76,7 +79,7 @@ impl TempGraph {
         let dir = std::env::temp_dir().join(format!("git-fame-{}-{n}", std::process::id()));
         std::fs::create_dir_all(dir.join("info")).context("creating temporary commit-graph directory")?;
         std::fs::create_dir_all(dir.join("pack"))?;
-        let graph = TempGraph { dir, objects };
+        let mut graph = TempGraph { dir, objects, mirrored: false };
 
         // `--object-dir` must be a known object directory, hence the alternate
         let mut cmd = git.command();
@@ -93,14 +96,49 @@ impl TempGraph {
         if !out.status.success() {
             bail!("{}", String::from_utf8_lossy(&out.stderr).trim_end());
         }
+        graph.mirrored = graph.mirror().inspect_err(|e| log::debug!("commit-graph mirror:{e}")).is_ok();
         Ok(Some(graph))
+    }
+
+    /// Link the repository's packs & loose objects into the graph's directory. Through an
+    /// alternate instead, `git` would first look for every object it reads in the (empty)
+    /// graph directory: ~200 failed `open`s per blame, or 5% of the time.
+    #[cfg(unix)]
+    fn mirror(&self) -> std::io::Result<()> {
+        std::fs::remove_dir(self.dir.join("pack"))?;
+        for entry in std::fs::read_dir(&self.objects)? {
+            let name = entry?.file_name();
+            let fanout = name.len() == 2 && name.to_str().is_some_and(|n| n.bytes().all(|b| b.is_ascii_hexdigit()));
+            if name == "pack" || fanout {
+                std::os::unix::fs::symlink(self.objects.join(&name), self.dir.join(&name))?;
+            }
+        }
+        // the repository's own alternates, relative to its object directory
+        if let Ok(alts) = std::fs::read_to_string(self.objects.join("info").join("alternates")) {
+            let alts: String = alts
+                .lines()
+                .map(|alt| match alt {
+                    "" => String::new(),
+                    _ if alt.starts_with(['#', '"']) || Path::new(alt).is_absolute() => alt.to_owned(),
+                    _ => self.objects.join(alt).to_string_lossy().into_owned(),
+                } + "\n")
+                .collect();
+            std::fs::write(self.dir.join("info").join("alternates"), alts)?;
+        }
+        Ok(())
+    }
+
+    #[cfg(not(unix))]
+    fn mirror(&self) -> std::io::Result<()> {
+        Err(std::io::ErrorKind::Unsupported.into())
     }
 
     /// Environment making `git` read this graph (and the repository's objects)
     pub fn env(&self) -> Vec<(OsString, OsString)> {
-        vec![
-            ("GIT_OBJECT_DIRECTORY".into(), self.dir.clone().into_os_string()),
-            ("GIT_ALTERNATE_OBJECT_DIRECTORIES".into(), alternates(&self.objects)),
-        ]
+        let mut env = vec![("GIT_OBJECT_DIRECTORY".into(), self.dir.clone().into_os_string())];
+        if !self.mirrored {
+            env.push(("GIT_ALTERNATE_OBJECT_DIRECTORIES".into(), alternates(&self.objects)));
+        }
+        env
     }
 }

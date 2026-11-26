@@ -26,22 +26,22 @@ pub struct FileBlame {
 
 /// Something able to blame one file at a revision. `Err` holds a human-readable reason.
 pub trait BlameBackend: Sync {
-    fn blame(&self, git: &Git, branch: &str, fname: &str) -> Result<FileBlame, String>;
+    fn blame(&self, git: &Git, rev: &str, fname: &str) -> Result<FileBlame, String>;
 }
 
 /// Shells out to `git blame --porcelain`, parsing its output as it streams in
 #[derive(Clone, Debug, Default)]
 pub struct GitBlame {
-    /// everything between `blame --porcelain` and `<branch> -- <file>`
+    /// everything between `blame --porcelain` and `<rev> -- <file>`
     pub args: Vec<OsString>,
 }
 
 impl BlameBackend for GitBlame {
-    fn blame(&self, git: &Git, branch: &str, fname: &str) -> Result<FileBlame, String> {
+    fn blame(&self, git: &Git, rev: &str, fname: &str) -> Result<FileBlame, String> {
         let mut cmd = git.command();
         cmd.args(["blame", "--porcelain"])
             .args(&self.args)
-            .args([branch, "--", fname])
+            .args([rev, "--", fname])
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
         let mut child = cmd.spawn().map_err(|e| e.to_string())?;

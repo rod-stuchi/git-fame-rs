@@ -18,7 +18,7 @@ use crate::graph::TempGraph;
 use crate::num::Num;
 use crate::output::Cost;
 use crate::stats::{AuthStats, COMMITS, LOC, fext};
-use crate::{logger, pool};
+use crate::{history, logger, pool};
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Churn {
@@ -227,6 +227,21 @@ impl Config {
         }
         args
     }
+
+    /// Whether `git blame` credits every line of a file never changed since its creation
+    /// to the creating commit, whatever the repository (copies from other files and
+    /// ignored revisions are credited elsewhere)
+    fn creations_are_whole(&self) -> bool {
+        !self.copies && self.ignore_revs.is_empty() && self.ignore_revs_file.is_none() && self.ignore_authors.is_empty()
+    }
+}
+
+/// How to find who wrote each line of a file
+enum Source {
+    /// `git blame` from this revision
+    Blame(String),
+    /// known without blaming
+    Known(FileBlame),
 }
 
 /// Everything known about one repository before (or instead of) blaming
@@ -237,6 +252,8 @@ struct Repo {
     _graph: Option<TempGraph>,
     /// text files to process, in `ls-files` order
     files: Vec<String>,
+    /// for each file
+    sources: Vec<Source>,
     sizes: HashMap<String, u64>,
     sha2auths: CoAuthors,
     shortlog: Vec<(i64, String, String)>,
@@ -259,12 +276,16 @@ fn prepare(cfg: &Config, gitdir: &str) -> Result<Repo> {
     let git = &Git::new(gitdir);
     let branch = cfg.branch.as_str();
     // fast, and tells whether there is enough to blame to make a commit-graph worthwhile
-    let file_list = git.ls_files(branch)?;
-    let want_graph = cfg.commit_graph
-        && cfg.churn.surviving
-        && file_list.iter().filter(|f| cfg.filter.keep(f)).nth(GRAPH_MIN_FILES - 1).is_some();
-    let (text_files, sizes, sha2auths, shortlog, author_revs, log, graph) = thread::scope(|s| {
+    let kept: Vec<String> = git.ls_files(branch)?.into_iter().filter(|f| cfg.filter.keep(f)).collect();
+    let want_graph = cfg.commit_graph && cfg.churn.surviving && kept.len() >= GRAPH_MIN_FILES;
+    // blames with `--since`/`--until` depend on where they start (the boundary commits)
+    let want_history = cfg.churn.surviving && cfg.range.is_empty();
+    let (text_files, sizes, sha2auths, shortlog, author_revs, log, graph, history, whole) = thread::scope(|s| {
         let graph = s.spawn(|| if want_graph { TempGraph::build(git, branch) } else { Ok(None) });
+        let history =
+            s.spawn(|| if want_history { history::last_changes(git, branch, &kept) } else { Ok(HashMap::new()) });
+        let whole =
+            s.spawn(|| -> Result<bool> { Ok(want_history && cfg.creations_are_whole() && !git.blame_reconfigured()?) });
         let text_files = s.spawn(|| git.text_files(branch));
         let sizes = s.spawn(|| if cfg.churn.surviving { git.blob_sizes(branch) } else { Ok(HashMap::new()) });
         let sha2auths = s.spawn(|| {
@@ -273,29 +294,55 @@ fn prepare(cfg: &Config, gitdir: &str) -> Result<Repo> {
         let shortlog = s.spawn(|| git.shortlog(branch, &cfg.range));
         let author_revs =
             s.spawn(|| if cfg.churn.surviving { git.author_revs(branch, &cfg.ignore_authors) } else { Ok(Vec::new()) });
-        let log = s.spawn(|| -> Result<Option<Log>> {
-            if cfg.churn.surviving {
-                return Ok(None);
-            }
-            let mut args: Vec<OsString> = vec!["log".into(), LOG_FORMAT.into(), "--numstat".into()];
-            args.extend(cfg.range.iter().map(OsString::from));
-            args.extend(cfg.diff_args());
-            args.push(branch.into());
-            let out = git.output(args)?;
-            Ok(Some(parse_numstat(out.as_slice())?))
-        });
-        (join(text_files), join(sizes), join(sha2auths), join(shortlog), join(author_revs), join(log), join(graph))
+        let log = s.spawn(|| if cfg.churn.surviving { Ok(None) } else { churn_log(cfg, git, branch).map(Some) });
+        (
+            join(text_files),
+            join(sizes),
+            join(sha2auths),
+            join(shortlog),
+            join(author_revs),
+            join(log),
+            join(graph),
+            join(history),
+            join(whole),
+        )
     });
     let text_files: HashSet<String> = text_files?;
-    // only an optimisation: never fatal
+    // only optimisations: never fatal
     let graph = graph.unwrap_or_else(|e| {
         log::debug!("commit-graph:{e:#}");
         None
     });
+    let history = history.unwrap_or_else(|e| {
+        log::debug!("last-changes:{e:#}");
+        HashMap::new()
+    });
 
-    let (files, mut binary): (Vec<String>, Vec<String>) =
-        file_list.into_iter().filter(|f| cfg.filter.keep(f)).partition(|f| text_files.contains(f));
+    let (files, mut binary): (Vec<String>, Vec<String>) = kept.into_iter().partition(|f| text_files.contains(f));
     log::trace!("files:{files:?}");
+    log::trace!("last-changes:{history:?}");
+    let mut sources: Vec<Source> = files
+        .iter()
+        .map(|f| Source::Blame(history.get(f).map_or_else(|| branch.to_owned(), |c| c.sha.clone())))
+        .collect();
+    if whole.unwrap_or(false) {
+        let created: Vec<(usize, &str, &str)> = files
+            .iter()
+            .enumerate()
+            .filter_map(|(i, f)| history.get(f).and_then(|c| Some((i, c.sha.as_str(), c.created.as_deref()?))))
+            .collect();
+        let todo: Vec<(&str, &str)> = created.iter().map(|&(_, sha, blob)| (sha, blob)).collect();
+        if !todo.is_empty() {
+            match history::creation_blames(git, &todo) {
+                Ok(blames) => {
+                    for (&(i, ..), blame) in created.iter().zip(blames) {
+                        sources[i] = Source::Known(blame);
+                    }
+                }
+                Err(e) => log::debug!("creations:{e:#}"),
+            }
+        }
+    }
 
     let mut blame_args: Vec<OsString> = cfg.range.iter().map(OsString::from).collect();
     for rev in cfg.ignore_revs.iter().chain(&author_revs?) {
@@ -315,6 +362,7 @@ fn prepare(cfg: &Config, gitdir: &str) -> Result<Repo> {
         git: graph.as_ref().map_or_else(|| git.clone(), |g| git.with_env(g.env())),
         _graph: graph,
         files,
+        sources,
         sizes: sizes?,
         sha2auths: sha2auths?,
         shortlog: shortlog?,
@@ -322,6 +370,36 @@ fn prepare(cfg: &Config, gitdir: &str) -> Result<Repo> {
         log,
         binary,
     })
+}
+
+/// Fewest commits per `git log --numstat` chunk worth its own process
+const LOG_CHUNK_MIN: usize = 256;
+
+/// `git log --numstat` of `branch`, as one chunk of contiguous commits per job run in
+/// parallel (`git` diffs on a single thread). More, smaller chunks measured slower.
+fn churn_log(cfg: &Config, git: &Git, branch: &str) -> Result<Log> {
+    let mut args: Vec<OsString> = vec!["rev-list".into()];
+    args.extend(cfg.range.iter().map(OsString::from));
+    args.push(branch.into());
+    let out = git.output(args)?;
+    let revs: Vec<&[u8]> = out.split_inclusive(|&b| b == b'\n').collect();
+    if revs.is_empty() {
+        return Ok(Log::default());
+    }
+    let size = revs.len().div_ceil(revs.len().div_ceil(LOG_CHUNK_MIN).min(cfg.jobs));
+    let chunks: Vec<&[&[u8]]> = revs.chunks(size).collect();
+    let order: Vec<usize> = (0..chunks.len()).collect();
+    let mut log = Log::default();
+    for part in pool::map_jobs(&order, cfg.jobs, |i| -> Result<Log> {
+        let mut args: Vec<OsString> =
+            vec!["log".into(), LOG_FORMAT.into(), "--numstat".into(), "--no-walk=unsorted".into(), "--stdin".into()];
+        args.extend(cfg.diff_args());
+        let out = git.output_with_input(args, &chunks[i].concat())?;
+        Ok(parse_numstat(out.as_slice())?)
+    }) {
+        log.append(part?);
+    }
+    Ok(log)
 }
 
 /// Python's `os.path.join(a, b)` for a relative `b`
@@ -467,22 +545,31 @@ pub fn auth_stats(cfg: &Config) -> Result<AuthStats> {
         cfg.log_binary(&format!("binary:{fname}"));
     }
 
-    // one global queue of (repo, file) jobs, biggest files first
-    let jobs: Vec<(usize, usize)> = if cfg.churn.surviving {
-        repos.iter().enumerate().flat_map(|(r, repo)| (0..repo.files.len()).map(move |f| (r, f))).collect()
+    // one global queue of (repo, file, revision) blames, biggest files first
+    let jobs: Vec<(usize, usize, &str)> = if cfg.churn.surviving {
+        repos
+            .iter()
+            .enumerate()
+            .flat_map(|(r, repo)| {
+                repo.sources.iter().enumerate().filter_map(move |(f, src)| match src {
+                    Source::Blame(rev) => Some((r, f, rev.as_str())),
+                    Source::Known(_) => None,
+                })
+            })
+            .collect()
     } else {
         Vec::new()
     };
-    let size = |&(r, f): &(usize, usize)| repos[r].sizes.get(&repos[r].files[f]).copied().unwrap_or(0);
+    let size = |&(r, f, _): &(usize, usize, &str)| repos[r].sizes.get(&repos[r].files[f]).copied().unwrap_or(0);
     let mut order: Vec<usize> = (0..jobs.len()).collect();
     order.sort_by_key(|&j| std::cmp::Reverse(size(&jobs[j])));
 
     let bar = progress_bar(cfg, jobs.len());
     logger::set_progress(Some(bar.clone()));
     let mut blames = pool::map_jobs(&order, cfg.jobs, |j| {
-        let (r, f) = jobs[j];
+        let (r, f, rev) = jobs[j];
         let repo = &repos[r];
-        let res = repo.blame.blame(&repo.git, &cfg.branch, &repo.files[f]);
+        let res = repo.blame.blame(&repo.git, rev, &repo.files[f]);
         bar.inc(1);
         res
     })
@@ -493,8 +580,18 @@ pub fn auth_stats(cfg: &Config) -> Result<AuthStats> {
     let prefix = repos.len() > 1;
     let mut res = AuthStats::new();
     for repo in &repos {
-        let n = if repo.log.is_some() { 0 } else { repo.files.len() };
-        let stats = repo_stats(cfg, repo, blames.by_ref().take(n).collect(), prefix);
+        let file_blames = if repo.log.is_some() {
+            Vec::new()
+        } else {
+            repo.sources
+                .iter()
+                .map(|src| match src {
+                    Source::Blame(_) => blames.next().expect("one blame per job"),
+                    Source::Known(blame) => Ok(blame.clone()),
+                })
+                .collect()
+        };
+        let stats = repo_stats(cfg, repo, file_blames, prefix);
         for (auth, s) in stats {
             match res.get_mut(&auth) {
                 Some(existing) => existing.merge(s),

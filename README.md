@@ -69,17 +69,29 @@ Each may be prefixed with `svg-` to render an SVG image (`svg` alone is `svg-fam
 Nearly all of git-fame's time is spent inside `git blame`, so the speedup comes from making
 git do less work, and from never letting a core go idle:
 
+- **Fewer, shorter blames.** One pass over the history (`git log --raw`) finds the last
+  commit to change each file. Blaming from there gives the same result as from the branch
+  tip, without walking every commit in between; and a file created by that commit (which
+  deleted nothing, so can't have renamed it) is credited to it whole, with no `git blame`
+  at all. The pass stops after 64 commits per file, so it never costs more than it saves.
+  Not used with `--since`/`--until`; files are blamed in full with `-C`, `--ignore-*`, or
+  when `diff.*.textconv` or `blame.ignoreRevsFile` is configured.
 - **Temporary commit-graph.** Before blaming, a commit-graph with *changed-path Bloom filters*
   is built for the branch (a fraction of a second for most repositories), which lets
   `git blame` skip every commit that doesn't touch the file it is blaming. It lives in a
-  temporary object directory which git uses as its primary object store, with the
-  repository's objects attached as an alternate, so **the repository is never written to**.
-  Skipped when the repository already has Bloom filters, is shallow, or there are fewer than
-  32 files to blame; disable with `--no-commit-graph`.
+  temporary object directory which git uses as its primary object store, linking to the
+  repository's objects, so **the repository is never written to**. Skipped when the
+  repository already has Bloom filters, is shallow, or there are fewer than 32 files to
+  blame; disable with `--no-commit-graph`.
 - **Lean worker pool.** One plain thread per core (256 KiB stacks, no async runtime), each
   claiming the next file through an atomic counter and driving one `git blame` child.
   Files are scheduled biggest-first so a large file doesn't start last. Multiple
   repositories share one global queue.
+- **Allocator tuning.** git children run with glibc's `MALLOC_TOP_PAD_` &
+  `MALLOC_TRIM_THRESHOLD_` raised (unless already set), so that they don't map & unmap
+  memory for every large object: a third less time spent in the kernel.
+- **Parallel churn.** `--loc=ins/del` (and `--cost`) splits the history into one chunk of
+  commits per core, each diffed by its own `git log --numstat`.
 - **Streaming parsing.** `git blame --porcelain` (commit details once per commit, rather
   than once per line as `--line-porcelain`) is parsed line-by-line as it arrives, without
   regexes or buffering whole outputs.
@@ -90,8 +102,8 @@ Results are merged in file order, so the output is identical for any `-j`.
 
 | repository | files | commits | Python git-fame | this | this, `--no-commit-graph` |
 |---|---:|---:|---:|---:|---:|
-| [niri](https://github.com/YaLTeR/niri) | 5.6k | 2.7k | 28.3 s | **13.6 s** | 27.2 s |
-| [neovim](https://github.com/neovim/neovim) | 3.8k | 36k | 139.1 s | **29.2 s** | 129.1 s |
+| [niri](https://github.com/YaLTeR/niri) | 5.6k | 2.7k | 28.3 s | **5.0 s** | 8.6 s |
+| [neovim](https://github.com/neovim/neovim) | 3.8k | 36k | 139.1 s | **17.5 s** | 77.9 s |
 
 (12-thread Linux machine, warm cache, default `--loc=surviving`.)
 
